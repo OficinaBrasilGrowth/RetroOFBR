@@ -190,7 +190,12 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .s3 .big{font-size:110px;line-height:110px}
 .s3 .grid{width:342px;display:flex;flex-direction:column;gap:12px;margin-top:10px}
 .s3 .row{display:flex;gap:12px}
-.sc{display:flex;align-items:center;gap:10px;padding:12px;height:72px;flex:1}
+.sc{display:flex;align-items:center;gap:10px;padding:12px;min-height:72px;flex:1}
+.sc.off{opacity:.45}
+.sc.off .nm{font-weight:700}
+.sc.w.off{min-height:74px}
+.sc.w.off span{display:inline;margin-left:0}
+.sc.w.off .nm{margin-right:6px}
 .sc .ic{width:24px;height:24px;color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
 .sc b{display:block;font-size:26px;line-height:30px;color:var(--G);font-weight:700;text-align:left}
 .sc span{display:block;font-size:13px;line-height:15px;text-align:left}
@@ -432,6 +437,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .carro b{display:block;font-size:24px;line-height:28px}
 .carro small{font-size:12px;color:var(--W)}
 .cons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.cons>div.off{opacity:.45}
 .cons>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;display:flex;align-items:center;gap:10px}
 .cons .i{font-size:22px;color:var(--W)}
 .cons b{display:block;font-size:22px;line-height:24px;color:var(--G)}
@@ -536,6 +542,7 @@ const PERSONAS={
   marca:{id:'mahle',nome:'Mahle',desde:'março de 2026',treinos:2,conteudos:18,cert:'Diagnóstico de injeção eletrônica'},
   certs:[{t:'Diagnóstico de injeção eletrônica',h:'2h',d:'18/06/2026',m:'Mahle'},{t:'Sistemas de arrefecimento',h:'1h30',d:'09/09/2026',m:'SKF'}],
   trilha:[['Motor',9,'motor'],['Direção, Suspensão e Freio',5,'direcao'],['Diagnóstico',3,'diagnostico']],
+  det:{treinos:{p:1,o:2},ead:{c:1,a:1},forum:{c:0,r:1,l:1}},
   noticias:{lidas:10,tema:'Mercado de reposição',dia:'Segunda-feira',pct:85},
   manual:{buscas:6,marca:'Volkswagen',modelo:'Gol',tipo:'hatch',sistema:'Injeção eletrônica'},
   ead:{curso:'Fundamentos de injeção eletrônica',aulas:4,horas:3,concluidos:1},
@@ -545,6 +552,7 @@ const PERSONAS={
   comunidades:[['driv','DRiV',3]],
   marca:{id:'driv',nome:'DRiV',desde:'julho de 2026',treinos:1,conteudos:3,cert:null},
   certs:[],trilha:[['Híbridos e Elétricos',2,'hibridos'],['Direção, Suspensão e Freio',1,'direcao']],
+  det:{treinos:{p:0,o:1}},
   noticias:{lidas:5,tema:'Híbridos e Elétricos',dia:'Quinta-feira',pct:48},
   manual:{buscas:0},ead:{aulas:0,concluidos:0},perfil:'novidades',meses:[0,0,0,0,1,0,2,0,1,0,3,0]},
  c:{nome:'Pedro',dias:2}
@@ -586,6 +594,21 @@ const HEART='<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const cssMs=(v,fb)=>{const s=getComputedStyle(document.documentElement).getPropertyValue(v).trim();if(!s)return fb;return s.endsWith('ms')?parseFloat(s):s.endsWith('s')?parseFloat(s)*1000:parseFloat(s)};
 const plural=(n,a,b)=>n===1?a:b;
+const ORD8=['noticias','videos','treinos','ead','manual','forum','whatsapp','conecta'];
+const IC8={noticias:'news',videos:'video',treinos:'cap',ead:'ead',manual:'wrench',forum:'forum',whatsapp:'wa',conecta:'flag'};
+const NM8={noticias:'Notícias',videos:'Vídeos',treinos:'Treinamentos',ead:'EAD',manual:'Manual técnico',forum:'Fórum',whatsapp:'WhatsApp',conecta:'Conecta 2026'};
+/* rótulo (sem o número) de cada ponto de consumo, conforme "Retrospectiva 2026: regras de cálculo" */
+function LBL(k,d){const n=d.cont[k],t=d.det?.[k]||{},pl=plural;
+  if(k==='noticias')return pl(n,'notícia lida','notícias lidas');
+  if(k==='videos')return pl(n,'vídeo assistido','vídeos assistidos');
+  if(k==='manual')return pl(n,'manual técnico baixado','manuais técnicos baixados');
+  if(k==='whatsapp')return pl(n,'grupo de WhatsApp que você participa','grupos de WhatsApp que você participa');
+  if(k==='conecta')return pl(n,'dia de presença no Conecta 2026','dias de presença no Conecta 2026');
+  const mix=(u,parts)=>{parts=parts.filter(x=>x[0]>0);return parts.length>1?`${u}: ${parts.map(x=>`${x[0]} ${x[1]}`).join(', ')}`:parts.length?`${u} ${parts[0][1]}`:u};
+  if(k==='treinos')return mix(pl(n,'treinamento','treinamentos'),[[t.p,pl(t.p,'presencial','presenciais')],[t.o,'online']]);
+  if(k==='ead')return mix(pl(n,'EAD','EADs'),[[t.c,pl(t.c,'concluído','concluídos')],[t.a,'em andamento']]);
+  if(k==='forum')return mix(pl(n,'tópico de fórum','tópicos de fórum'),[[t.c,pl(t.c,'criado','criados')],[t.r,pl(t.r,'respondido','respondidos')],[t.l,pl(t.l,'lido','lidos')]]);
+}
 let D=PERSONAS.a, persona='a';
 
 /* =====================================================================
@@ -641,13 +664,14 @@ function SLIDES(){
  /* 03 conteúdos */
  const c=d.cont,tot=total(c);
  if(tot>0){
-  const itens=[['noticias','news','notícias lidas','notícia lida'],['videos','video','vídeos assistidos','vídeo assistido'],['treinos','cap','treinamentos','treinamento'],['ead','ead','EADs','EAD'],['manual','wrench','manuais baixados','manual baixado'],['forum','forum','tópicos de fórum','tópico de fórum'],['whatsapp','wa','grupo WhatsApp','grupo WhatsApp']].filter(x=>c[x[0]]>0);
-  const top=[...itens].sort((a,b)=>c[b[0]]-c[a[0]])[0], resto=itens.filter(x=>x!==top);
-  let rows='';for(let k=0;k<resto.length;k+=2)rows+=`<div class="row">${resto.slice(k,k+2).map((x,j)=>sc(4+k+j,x[1],c[x[0]],plural(c[x[0]],x[3],x[2]))).join('')}</div>`;
+  const six=ORD8.slice(0,7),top=[...six].sort((a,b)=>c[b]-c[a])[0],resto=six.filter(k=>k!==top);
+  const off=(k,i,cls='')=>`<div class="card sc off ${cls} a" style="--i:${i}"><span class="ic">${ico(IC8[k])}</span><div><span class="nm">${NM8[k]}</span><span>ainda não usou</span></div></div>`;
+  const on=(k,i)=>c[k]>0?sc(i,IC8[k],c[k],LBL(k,d)):off(k,i);
+  let rows='';for(let k=0;k<resto.length;k+=2)rows+=`<div class="row">${resto.slice(k,k+2).map((x,j)=>on(x,4+k+j)).join('')}</div>`;
   L.push({n:3,html:`<div class="ct s3" style="gap:10px"><div class="kick a" style="--i:0">SEU ANO EM CONTEÚDO</div><div class="num gtext big a" style="--i:1" data-count="${tot}">${tot}</div><div class="h30 a" style="--i:2">${plural(tot,'conteúdo consumido','conteúdos consumidos')}</div>
    ${d.pct>=50?`<div class="pill a" style="--i:3">Mais que <b>${d.pct}%</b> dos reparadores</div>`:''}
-   <div class="grid"><div class="card sc w a" style="--i:4"><span class="ic">${ico(top[1])}</span><div class="tx"><small>SEU MAIS CONSUMIDO</small><b class="num" data-count="${c[top[0]]}">${c[top[0]]}</b><span>${plural(c[top[0]],top[3],top[2])}</span></div></div>${rows}
-   ${c.conecta>0?`<div class="card sc w s a" style="--i:9"><span class="ic">${ico('flag')}</span><div class="tx"><b class="num" data-count="${c.conecta}">${c.conecta}</b><span>${plural(c.conecta,'dia no Conecta 2026','dias no Conecta 2026')}</span></div></div>`:''}</div></div>`});
+   <div class="grid"><div class="card sc w a" style="--i:4"><span class="ic">${ico(IC8[top])}</span><div class="tx"><small>SEU MAIS CONSUMIDO</small><b class="num" data-count="${c[top]}">${c[top]}</b><span>${LBL(top,d)}</span></div></div>${rows}
+   ${c.conecta>0?`<div class="card sc w s a" style="--i:9"><span class="ic">${ico('flag')}</span><div class="tx"><b class="num" data-count="${c.conecta}">${c.conecta}</b><span>${LBL('conecta',d)}</span></div></div>`:off('conecta',9,'w s')}</div></div>`});
  }
  /* 04 comunidades */
  if(d.comunidades?.length){
@@ -666,14 +690,22 @@ function SLIDES(){
    <div class="card fact a" style="--i:6"><small>CONTEÚDOS</small><b>${m.conteudos} da marca no seu ano</b></div>
    ${m.cert?`<div class="card fact a" style="--i:7"><small>CERTIFICADO</small><b>${m.cert}</b></div>`:''}</div></div>`});
  }
- /* 06 certificados */
+ /* 06 certificados (sem certificado: mostra os treinamentos e o convite ao primeiro) */
+ if(!d.certs?.length&&d.cont?.treinos>0){
+  const nt=d.cont.treinos;
+  L.push({n:6,html:`<div class="ct" style="gap:16px"><div class="kick a" style="--i:0">SUAS CONQUISTAS</div>
+   <div class="num gtext big a" style="--i:1;font-size:110px;line-height:110px" data-count="${nt}">${nt}</div>
+   <div class="h30 a" style="--i:2">${plural(nt,'treinamento com presença','treinamentos com presença')}</div>
+   <div class="t17 a" style="--i:3">Seu próximo passo:<br><b class="green">o primeiro certificado</b></div>
+   <div class="lad a" style="--i:4">${CERT_LVL.map(x=>`<div class="lv"><i></i>${x[0]}</div>`).join('')}</div></div>`});
+ }
  if(d.certs?.length){
   const k=d.certs.length,lv=lvlOf(k,CERT_LVL),nx=CERT_LVL[lv+1];
   const f=d.certs[0],b=d.certs[1];
   L.push({n:6,html:`<div class="ct" style="gap:16px"><div class="kick a" style="--i:0">SUAS CONQUISTAS</div>
    <div class="stack">${b?`<div class="cert b"><small>${ico('award','style="font-size:11px"')}CERTIFICADO</small><b>${b.t}</b></div>`:''}<div class="cert f"><small>${ico('award','style="font-size:11px"')}CERTIFICADO</small><b>${f.t}</b><em>${f.m} · ${f.h} · ${f.d}</em></div></div>
    <div class="h30 a" style="--i:3">Você é <span class="green">${CERT_LVL[lv][0]}</span></div>
-   <div class="t17 a" style="--i:4">${k} ${plural(k,'certificado','certificados')} em ${d.marca?.treinos||k} ${plural(d.marca?.treinos||k,'treinamento ao vivo','treinamentos ao vivo')}${nx?`<br>${plural(nx[1]-k,'falta','faltam')} ${nx[1]-k} para ${nx[0]}`:''}</div>
+   <div class="t17 a" style="--i:4">${k} ${plural(k,'certificado','certificados')} em ${Math.max(d.cont?.treinos||0,k)} ${plural(Math.max(d.cont?.treinos||0,k),'treinamento','treinamentos')}${nx?`<br>${plural(nx[1]-k,'falta','faltam')} ${nx[1]-k} para ${nx[0]}`:''}</div>
    <div class="lad a" style="--i:5">${CERT_LVL.map((x,j)=>`<div class="lv ${j<lv?'d':j===lv?'c':''}"><i></i>${x[0]}</div>`).join('')}</div></div>`});
  }
  /* 07 trilha */
@@ -691,7 +723,7 @@ function SLIDES(){
   const nw=d.noticias, top=100-nw.pct;
   L.push({n:8,html:`<div class="ct" style="gap:22px"><div class="kick a" style="--i:0">NOTÍCIAS</div>
    <div class="news"><div class="back"></div><div class="pg"><div class="hd"><span>Jornal Oficina Brasil</span><em>EDIÇÃO 2026</em></div><span class="tag">EXCLUSIVO</span>
-   <h3>${d.nome} está entre os ${top}% mais bem informados do setor</h3><p>Foram ${nw.lidas} ${plural(nw.lidas,'notícia lida','notícias lidas')} no ano, acompanhando de perto lançamentos, mercado e dicas técnicas.</p>
+   <h3>${nw.pct>=70?`${d.nome} está entre os ${top}% mais bem informados do setor`:nw.pct>=50?`${d.nome} leu mais notícias que ${nw.pct}% dos reparadores`:`${d.nome} leu ${nw.lidas} ${plural(nw.lidas,'notícia','notícias')} em 2026`}</h3><p>Foram ${nw.lidas} ${plural(nw.lidas,'notícia lida','notícias lidas')} no ano, acompanhando de perto lançamentos, mercado e dicas técnicas.</p>
    <div class="ft"><div><b>${nw.tema}</b><span>assunto favorito</span></div><div><b>${nw.dia}</b><span>dia preferido de leitura</span></div></div></div></div></div>`});
  }
  /* 09 manual técnico */
@@ -716,7 +748,7 @@ function SLIDES(){
   <div class="badge-box glow" style="--i:1"><img class="bd" src="${A.badge_perfil}" style="left:0;top:0;width:190px;height:200px" alt=""><div class="ic-in" style="left:59px;top:59px;width:72px;height:72px"><img src="${A['icon_'+P.ic]}" alt=""></div></div>
   <div class="name gtext a" style="--i:3;font-size:${P.nome.length>14?34:50}px;line-height:${P.nome.length>14?42:60}px;width:342px">${P.nome}</div>
   <div class="desc a" style="--i:4">${P.desc}</div>
-  <div class="pill a" style="--i:5">Só <b>${P.share}%</b> dos reparadores tiveram esse perfil</div>
+  <div class="pill a" style="--i:5">${parseFloat(P.share.replace(',','.'))<20?`Só <b>${P.share}%</b> dos reparadores tiveram esse perfil`:`Você e <b>${P.share}%</b> dos reparadores`}</div>
   <div class="perfis">${ord.map((k,j)=>`<div class="pf ${k===d.perfil?'on':'card'}" style="--i:${j}"><img src="${A['icon_'+PERFIS[k].ic]}" alt=""></div>`).join('')}</div></div>`});
  /* 12 juntos */
  const dots=n=>{let h='';for(let r=0;r<2;r++){h+='<div>';for(let k=0;k<5;k++){const idx=r*5+k;h+=`<i class="${idx<n?'f':''}" style="--d:${idx}"></i>`}h+='</div>'}return `<div class="dots">${h}</div>`};
@@ -846,7 +878,7 @@ function showPage(){
   if(persona==='c'){popup();return}
   const d=D,P=PERFIS[d.perfil],tot=total(d.cont),mx=Math.max(...d.meses,1),lc=lvlOf(d.certs?.length||0,CERT_LVL);
   const ord=['novidades','conectado','estudioso','explorador','colecionador','diagnostico'];
-  const cons=[['noticias','news','notícias'],['videos','video','vídeos'],['treinos','cap','treinamentos'],['ead','ead','EADs'],['manual','wrench','manuais baixados'],['forum','forum','tópicos de fórum'],['whatsapp','wa','grupos de WhatsApp'],['conecta','flag','dias no Conecta']].filter(x=>d.cont[x[0]]>0);
+  const cons=ORD8;
   const maxTr=d.trilha?.[0]?.[1]||1;
   pg.innerHTML=`<div class="bgp"><div class="blob" style="left:-200px;top:-160px;width:700px;height:520px;background:#2f56d9;opacity:.8"></div><div class="blob" style="right:-200px;top:120px;width:560px;height:420px;background:#183c8a"></div><div class="blob" style="left:30%;top:700px;width:520px;height:300px;background:#2f56d9;opacity:.35"></div></div>
   <header class="site-header"><span class="ofbr" style="width:97px"></span><nav><span>Notícias</span><span>Comunidades</span><span>Treinamentos</span><span>Manual técnico</span><span>EAD</span></nav><button class="chip" data-open-popup>${ico('play','style="fill:currentColor;width:12px"')}Minha retrospectiva 2026</button></header>
@@ -857,7 +889,7 @@ function showPage(){
    <div class="grid-p">
     <div class="col">
      <section class="pc rv" style="--i:0"><h3>SEU PERFIL EM 2026</h3><div class="prof"><div class="bd glow"><img src="${A.badge_perfil}" style="position:absolute;left:0;top:0;width:150px;height:158px" alt=""><div class="ic-in" style="left:46px;top:46px;width:57px;height:57px"><img src="${A['icon_'+P.ic]}" alt=""></div></div>
-      <div><h2 class="gtext">${P.nome}</h2><p>${P.desc}</p><div class="pill" style="padding:6px 12px;font-size:13px">Só <b>${P.share}%</b> dos reparadores</div><div class="perfis">${ord.map(k=>`<div class="pf ${k===d.perfil?'on':'card'}"><img src="${A['icon_'+PERFIS[k].ic]}" alt=""></div>`).join('')}</div></div></div></section>
+      <div><h2 class="gtext">${P.nome}</h2><p>${P.desc}</p><div class="pill" style="padding:6px 12px;font-size:13px">${parseFloat(P.share.replace(',','.'))<20?`Só <b>${P.share}%</b> dos reparadores`:`Você e <b>${P.share}%</b> dos reparadores`}</div><div class="perfis">${ord.map(k=>`<div class="pf ${k===d.perfil?'on':'card'}"><img src="${A['icon_'+PERFIS[k].ic]}" alt=""></div>`).join('')}</div></div></div></section>
      ${d.trilha?.length?`<section class="pc rv" style="--i:1"><h3>TRILHA DO ANO</h3><div class="tr">${d.trilha.map(t=>`<div><img src="${A['icon_trilha_'+t[2]]}" alt=""><div style="display:flex;flex-direction:column;gap:6px"><span>${t[0]}</span><span class="tk"><i style="--w:${Math.round(t[1]/maxTr*100)}%"></i></span></div><b>${t[1]}</b></div>`).join('')}</div></section>`:''}
      ${d.manual?.buscas>0?`<section class="pc rv" style="--i:2"><h3>CARRO DO ANO</h3><div class="carro"><img src="${A['car_'+d.manual.tipo]}" alt=""><div><b class="gtext">${d.manual.marca} ${d.manual.modelo}</b><small>Sistema mais pesquisado: ${d.manual.sistema}</small></div></div></section>`:''}
     </div>
@@ -868,7 +900,7 @@ function showPage(){
       ${d.certs?.length?`<section class="pc rv" style="--i:3"><h3>CERTIFICADOS · ${CERT_LVL[lc][0].toUpperCase()}</h3><div class="certl">${d.certs.map(c=>`<div><small>CERTIFICADO</small><b>${c.t}</b><em>${c.m} · ${c.h} · ${c.d}</em></div>`).join('')}</div></section>`:''}
      </div>
     </div></div>
-   <div class="cons">${cons.map(x=>`<div>${ico(x[1])}<div><b class="num">${d.cont[x[0]]}</b><span>${x[2]}</span></div></div>`).join('')}</div>
+   <div class="cons">${cons.map(k=>d.cont[k]>0?`<div>${ico(IC8[k])}<div><b class="num">${d.cont[k]}</b><span>${LBL(k,d)}</span></div></div>`:`<div class="off">${ico(IC8[k])}<div><span style="font-weight:700">${NM8[k]}</span><span>ainda não usou</span></div></div>`).join('')}</div>
    <section class="band"><div class="tx"><h3>Você não estava sozinho</h3><p>${JUNTOS.map(j=>j.t.replace(/<\/?b>/g,'')).join(' · ')}</p></div><button class="btn btn-green">${ico('dl')}Baixar o app</button></section>
   </div>`;
   $('#site').classList.add('hidden');pg.classList.remove('hidden');pg.scrollTop=0;
