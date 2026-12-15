@@ -163,6 +163,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes fillbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .top{position:absolute;left:24px;top:38px;width:342px;height:40px;display:flex;align-items:center;justify-content:space-between;z-index:5}
 .top .ofbr{height:31px;width:auto}
+#stories[data-n="13"] .top .ofbr{visibility:hidden}
 .top .cl{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(6px);font-size:18px}
 .tap{position:absolute;top:80px;bottom:0;width:40%;z-index:3}
 .tap.l{left:0}.tap.r{right:0;width:60%}
@@ -759,6 +760,7 @@ function show(i,dir){
   const prev=$('.slide.on');
   if(prev&&+prev.dataset.i!==i){prev.classList.remove('on');prev.classList.add('out');setTimeout(()=>prev.classList.remove('out'),cssMs('--t-exit',320)+40)}
   cur=i;const el=$(`.slide[data-i="${i}"]`);
+  $('#stories').dataset.n=slides[i].n;
   $$('.slide').forEach(s=>{if(s!==el&&s!==prev)s.classList.remove('on','out')});
   el.classList.remove('out');void el.offsetWidth;el.classList.add('on');
   $$('#bars i').forEach((b,k)=>{b.className=k<i?'done':k===i?'cur':'';if(k===i){b.style.setProperty('--cur-dur',(i===slides.length-1?60000:slideMs(i))+'ms');void b.offsetWidth}});
